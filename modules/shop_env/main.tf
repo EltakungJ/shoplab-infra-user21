@@ -3,12 +3,16 @@ locals {
   name       = "shop-${var.student_id}-${var.env}"
   dns_prefix = var.env == "prod" ? var.student_id : "${var.student_id}-${var.env}"
   # DNS ชี้ไป k3s ถ้าเปิดใช้ ไม่งั้นชี้ไป web VM ตัวแรก
+  # user21 --> prod
+  # user21-dev
   origin_ip = var.enable_k3s ? module.k3s[0].public_ips["k3s"] : (
     var.web_count > 0 ? values(module.web[0].public_ips)[0] : null
   )
   has_origin = var.enable_k3s || var.web_count > 0
   records = local.has_origin ? {
+    #storefront user21-dev
     storefront = local.dns_prefix
+    # api = user21-dev-api
     api        = "${local.dns_prefix}-api"
   } : {}
 }
@@ -70,3 +74,16 @@ module "k3s" {
 #   - name    = "<each.value>.<var.lab_domain>"  เช่น user07-dev.<LAB_DOMAIN>
 #   - type "A", content = local.origin_ip, proxied = var.dns_proxied
 #   - ttl = 1 (automatic: บังคับเมื่อ proxied) และ comment = "ShopLab <student_id> <env> (terraform)"
+
+resource "cloudflare_dns_record" "shop" {
+  for_each = local.records
+  
+  zone_id = var.cloudflare_zone_id
+  #userxx-dev.labdomain.com
+  name = "${each.value}.${var.lab_domain}"
+  type = "A"
+  content = local.origin_ip
+  proxied = var.dns_proxied
+  ttl = 1
+  comment = "Shop Lab ${var.student_id} ${var.env}"
+}

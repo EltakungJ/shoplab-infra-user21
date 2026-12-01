@@ -7,8 +7,8 @@ terraform {
   required_version = ">= 1.10"
   required_providers {
     azurerm = {
-        source = "hashicorp/azurerm"
-        version = ">= 4.20, < 5.0"
+      source  = "hashicorp/azurerm"
+      version = ">= 4.20, < 5.0"
     }
   }
   backend "azurerm" {

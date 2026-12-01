@@ -8,10 +8,11 @@ provider "azurerm" {
   resource_provider_registrations = "none"
 }
 locals {
-  tags={
-    Course = "iac-lab"
-    Project = "shoplab"
-    Day = "day 1"
+  tags = {
+    Course    = "iac-lab"
+    Project   = "shoplab"
+    Day       = "day 1"
     ManagedBy = "terraform"
+    Student   = var.student_id
   }
 }
